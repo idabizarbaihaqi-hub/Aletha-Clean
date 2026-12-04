@@ -1,8 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronRight, HardHat, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { AppFrame, PrimaryButton, TopBar } from "@/components/aletha/ui";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 
 export const Route = createFileRoute("/daftar")({
   head: () => ({
@@ -24,7 +27,60 @@ export const Route = createFileRoute("/daftar")({
 type Jenis = "pelanggan" | "petugas";
 
 function Daftar() {
+  const navigate = useNavigate();
   const [jenis, setJenis] = useState<Jenis | null>(null);
+  const [nama, setNama] = useState("");
+  const [email, setEmail] = useState("");
+  const [hp, setHp] = useState("");
+  const [password, setPassword] = useState("");
+  const [alamat, setAlamat] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nama || !email || !hp || !password || !alamat) {
+      toast.error("Semua field wajib diisi");
+      return;
+    }
+    setLoading(true);
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      const user = cred.user;
+      const role = jenis === "petugas" ? "petugas" : "pelanggan";
+
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        name: nama,
+        email,
+        phone: hp,
+        role,
+        createdAt: serverTimestamp(),
+      });
+
+      if (jenis === "petugas") {
+        await setDoc(doc(db, "workers", user.uid), {
+          userId: user.uid,
+          fullName: nama,
+          email,
+          whatsapp: hp,
+          address: alamat,
+          status: "pending",
+          isOnline: false,
+          createdAt: serverTimestamp(),
+        });
+        toast.success("Pendaftaran petugas terkirim. Menunggu verifikasi admin.");
+      } else {
+        toast.success("Akun pelanggan berhasil dibuat. Silakan masuk.");
+      }
+      navigate({ to: "/" });
+    } catch (error: unknown) {
+      const err = error as Error;
+      toast.error(err.message || "Gagal mendaftarkan akun.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const opts = [
     {
       k: "pelanggan" as const,
@@ -39,6 +95,7 @@ function Daftar() {
       I: HardHat,
     },
   ];
+
   return (
     <AppFrame>
       <TopBar
@@ -79,36 +136,51 @@ function Daftar() {
             <div className="-mx-6 mt-auto h-32 rounded-t-[60%] bg-gradient-primary opacity-80" />
           </>
         ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              toast.success(
-                jenis === "petugas"
-                  ? "Pendaftaran terkirim. Menunggu verifikasi admin."
-                  : "Akun berhasil dibuat. Silakan masuk.",
-              );
-              setJenis(null);
-            }}
-            className="flex flex-col gap-3"
-          >
-            {[
-              "Nama Lengkap",
-              "Email",
-              "No. HP",
-              "Kata Sandi",
-              ...(jenis === "petugas" ? ["Kota Domisili"] : ["Alamat"]),
-            ].map((f) => (
-              <input
-                key={f}
-                required
-                aria-label={f}
-                placeholder={f}
-                type={f === "Kata Sandi" ? "password" : f === "Email" ? "email" : "text"}
-                className="h-12 rounded-xl border bg-card px-4 text-sm outline-hidden focus:border-primary"
-              />
-            ))}
-            <PrimaryButton type="submit" className="mt-3">
-              Daftar
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+            <input
+              required
+              aria-label="Nama Lengkap"
+              placeholder="Nama Lengkap"
+              value={nama}
+              onChange={(e) => setNama(e.target.value)}
+              className="h-12 rounded-xl border bg-card px-4 text-sm outline-hidden focus:border-primary"
+            />
+            <input
+              required
+              aria-label="Email"
+              placeholder="Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="h-12 rounded-xl border bg-card px-4 text-sm outline-hidden focus:border-primary"
+            />
+            <input
+              required
+              aria-label="No. HP"
+              placeholder="No. HP / WhatsApp"
+              value={hp}
+              onChange={(e) => setHp(e.target.value)}
+              className="h-12 rounded-xl border bg-card px-4 text-sm outline-hidden focus:border-primary"
+            />
+            <input
+              required
+              aria-label="Kata Sandi"
+              placeholder="Kata Sandi"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="h-12 rounded-xl border bg-card px-4 text-sm outline-hidden focus:border-primary"
+            />
+            <input
+              required
+              aria-label={jenis === "petugas" ? "Kota Domisili" : "Alamat"}
+              placeholder={jenis === "petugas" ? "Kota Domisili" : "Alamat"}
+              value={alamat}
+              onChange={(e) => setAlamat(e.target.value)}
+              className="h-12 rounded-xl border bg-card px-4 text-sm outline-hidden focus:border-primary"
+            />
+            <PrimaryButton type="submit" disabled={loading} className="mt-3">
+              {loading ? "Memproses..." : "Daftar"}
             </PrimaryButton>
             <button type="button" onClick={() => setJenis(null)} className="text-sm text-primary">
               Ganti jenis akun

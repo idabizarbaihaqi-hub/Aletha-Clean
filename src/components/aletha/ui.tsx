@@ -18,55 +18,22 @@ import { IMG } from "./data";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 160 140" className={className} aria-hidden>
-      <path d="M116 47V25h16v38" className="fill-logo" />
-      <path
-        d="M20 65 76 19q5-4 10 0l50 44"
-        stroke="currentColor"
-        strokeWidth="13"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="text-logo"
-      />
-      <path
-        d="M40 62v53h45"
-        stroke="currentColor"
-        strokeWidth="13"
-        fill="none"
-        strokeLinecap="square"
-        strokeLinejoin="round"
-        className="text-logo"
-      />
-      <g className="fill-logo">
-        <rect x="69" y="55" width="14" height="17" rx="2" />
-        <rect x="88" y="55" width="14" height="17" rx="2" />
-        <rect x="69" y="77" width="14" height="17" rx="2" />
-        <rect x="88" y="77" width="14" height="17" rx="2" />
-      </g>
-      <path d="M81 119c-3-38 19-66 65-69 1 42-20 67-65 69z" className="fill-leaf" />
-      <path
-        d="M79 123c16-25 32-43 52-56"
-        stroke="var(--primary-foreground)"
-        strokeWidth="4"
-        fill="none"
-        strokeLinecap="round"
-      />
-    </svg>
+    <img
+      src="/assets/aistudio/1796410247790_78304186.png"
+      alt="ALETHA PRO CLEAN"
+      className={cn("object-contain", className)}
+    />
   );
 }
 
 export function LogoSmall() {
   return (
-    <div className="flex items-center gap-2">
-      <div className="grid size-10 place-items-center rounded-full bg-gradient-primary shadow-soft">
-        <LogoMark className="size-6 brightness-0 invert" />
-      </div>
-      <div className="text-[13px] font-extrabold leading-tight text-foreground">
-        ALETHA PRO
-        <br />
-        CLEAN
-      </div>
+    <div className="flex items-center">
+      <img
+        src="/assets/aistudio/1796410247790_78304186.png"
+        alt="ALETHA PRO CLEAN"
+        className="h-9 w-auto object-contain"
+      />
     </div>
   );
 }

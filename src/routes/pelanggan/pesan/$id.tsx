@@ -4,6 +4,8 @@ import { CalendarDays, Clock, MapPin, Star } from "lucide-react";
 import { toast } from "sonner";
 import { AppFrame, PrimaryButton, TopBar } from "@/components/aletha/ui";
 import { rupiah, sampleOrder, services } from "@/components/aletha/data";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 
 export const Route = createFileRoute("/pelanggan/pesan/$id")({
   loader: ({ params }) => {
@@ -38,8 +40,39 @@ function Pesan() {
   const [date, setDate] = useState(dates[0] ?? "");
   const [time, setTime] = useState(times[0] ?? "");
   const [note, setNote] = useState("");
+  const [loading, setLoading] = useState(false);
   const hemat = Math.round((1 - s.price / s.old) * 100);
   const cycle = (arr: string[], v: string) => arr[(arr.indexOf(v) + 1) % arr.length] ?? v;
+
+  const handleOrder = async () => {
+    setLoading(true);
+    try {
+      const orderNo = "AC" + Date.now().toString().slice(-8);
+      const customerId = auth.currentUser?.uid || "guest";
+      const docRef = await addDoc(collection(db, "orders"), {
+        orderNo,
+        customerId,
+        workerId: null,
+        serviceId: s.id,
+        serviceName: s.name,
+        price: s.price,
+        scheduleDate: date,
+        scheduleTime: time,
+        address: sampleOrder.address,
+        notes: note,
+        status: "Menunggu Petugas",
+        createdAt: serverTimestamp(),
+      });
+
+      toast.success("Pesanan berhasil dibuat!");
+      navigate({ to: "/pelanggan/order/$id", params: { id: docRef.id } });
+    } catch (error: unknown) {
+      const err = error as Error;
+      toast.error(err.message || "Gagal membuat pesanan.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <AppFrame>
@@ -97,13 +130,8 @@ function Pesan() {
           <span className="text-sm font-medium">Total Pembayaran</span>
           <span className="font-bold">{rupiah(s.price)}</span>
         </div>
-        <PrimaryButton
-          onClick={() => {
-            toast.success("Pesanan berhasil dibuat!");
-            navigate({ to: "/pelanggan/order/$id", params: { id: sampleOrder.id } });
-          }}
-        >
-          Pesan Sekarang
+        <PrimaryButton disabled={loading} onClick={handleOrder}>
+          {loading ? "Memproses..." : "Pesan Sekarang"}
         </PrimaryButton>
       </div>
     </AppFrame>

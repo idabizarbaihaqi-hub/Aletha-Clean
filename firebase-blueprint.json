@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "User": {
+      "collection": "users",
+      "fields": {
+        "uid": { "type": "string", "required": true },
+        "name": { "type": "string", "required": true, "maxLength": 100 },
+        "email": { "type": "string", "required": true, "maxLength": 100 },
+        "phone": { "type": "string", "required": false, "maxLength": 30 },
+        "role": { "type": "string", "required": true, "pattern": "^(admin|petugas|pelanggan)$" },
+        "photoUrl": { "type": "string", "required": false },
+        "createdAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Worker": {
+      "collection": "workers",
+      "fields": {
+        "userId": { "type": "string", "required": true },
+        "fullName": { "type": "string", "required": true, "maxLength": 100 },
+        "email": { "type": "string", "required": true, "maxLength": 100 },
+        "whatsapp": { "type": "string", "required": true, "maxLength": 30 },
+        "address": { "type": "string", "required": true, "maxLength": 200 },
+        "photoUrl": { "type": "string", "required": false },
+        "status": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(pending|approved|rejected)$"
+        },
+        "isOnline": { "type": "boolean", "required": true },
+        "createdAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Service": {
+      "collection": "services",
+      "fields": {
+        "name": { "type": "string", "required": true, "maxLength": 100 },
+        "description": { "type": "string", "required": false, "maxLength": 500 },
+        "photoUrl": { "type": "string", "required": false },
+        "price": { "type": "number", "required": true },
+        "duration": { "type": "string", "required": true, "maxLength": 50 },
+        "active": { "type": "boolean", "required": true }
+      }
+    },
+    "Order": {
+      "collection": "orders",
+      "fields": {
+        "orderNo": { "type": "string", "required": true, "maxLength": 50 },
+        "customerId": { "type": "string", "required": true },
+        "workerId": { "type": "string", "required": false },
+        "serviceId": { "type": "string", "required": true },
+        "serviceName": { "type": "string", "required": true, "maxLength": 100 },
+        "price": { "type": "number", "required": true },
+        "scheduleDate": { "type": "string", "required": true, "maxLength": 50 },
+        "scheduleTime": { "type": "string", "required": true, "maxLength": 50 },
+        "address": { "type": "string", "required": true, "maxLength": 300 },
+        "notes": { "type": "string", "required": false, "maxLength": 500 },
+        "status": { "type": "string", "required": true },
+        "createdAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Notification": {
+      "collection": "notifications",
+      "fields": {
+        "userId": { "type": "string", "required": true },
+        "title": { "type": "string", "required": true, "maxLength": 100 },
+        "message": { "type": "string", "required": true, "maxLength": 300 },
+        "read": { "type": "boolean", "required": true },
+        "createdAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Payment": {
+      "collection": "payments",
+      "fields": {
+        "orderId": { "type": "string", "required": true },
+        "customerId": { "type": "string", "required": true },
+        "amount": { "type": "number", "required": true },
+        "method": { "type": "string", "required": true, "maxLength": 50 },
+        "status": { "type": "string", "required": true, "pattern": "^(pending|paid)$" },
+        "createdAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Transaction": {
+      "collection": "transactions",
+      "fields": {
+        "orderId": { "type": "string", "required": true },
+        "amount": { "type": "number", "required": true },
+        "type": { "type": "string", "required": true, "maxLength": 50 },
+        "createdAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Setting": {
+      "collection": "settings",
+      "fields": {
+        "key": { "type": "string", "required": true, "maxLength": 50 },
+        "value": { "type": "string", "required": true }
+      }
+    }
+  }
+}
